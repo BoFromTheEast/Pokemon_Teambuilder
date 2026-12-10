@@ -1,0 +1,471 @@
+.team-page {
+  max-width: 75rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2rem) 3rem;
+}
+
+.team-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.team-heading h1 {
+  margin: 0;
+  font: 800 clamp(2.15rem, 5.5vw, 3.65rem)/1.03 var(--app-display);
+  letter-spacing: -0.06em;
+}
+
+.team-heading p,
+.team-section-heading p {
+  margin: 0.4rem 0 0;
+  color: var(--app-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.team-layout {
+  display: grid;
+  grid-template-columns: minmax(16rem, 0.78fr) minmax(0, 1.22fr);
+  gap: clamp(0.85rem, 3vw, 1.55rem);
+  align-items: start;
+}
+
+.team-panel {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.7rem);
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius);
+  background: var(--app-surface);
+  box-shadow: 0 6px 18px rgb(30 68 49 / 5%);
+}
+
+.team-panel h2,
+.team-panel h3 {
+  margin: 0;
+  font-family: var(--app-display);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.team-panel h2 {
+  font-size: clamp(1.2rem, 3vw, 1.6rem);
+}
+
+.team-copy,
+.team-empty p {
+  margin: 0.65rem 0 0;
+  color: var(--app-muted);
+}
+
+.team-empty {
+  padding-block: clamp(2rem, 8vw, 4.75rem);
+  text-align: center;
+}
+
+.team-empty p:only-child {
+  margin: 0;
+}
+
+.team-empty .team-button {
+  margin-top: 1rem;
+}
+
+.team-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.58rem 0.85rem;
+  border: 1px solid var(--app-line);
+  border-radius: 0.65rem;
+  background: var(--app-surface);
+  color: var(--app-accent-dark);
+  font-weight: 690;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.team-button:hover:not(:disabled) {
+  border-color: var(--app-accent);
+  background: var(--app-soft);
+}
+
+.team-button-primary {
+  border-color: var(--app-accent);
+  background: var(--app-accent);
+  color: white;
+}
+
+.team-button-primary:hover:not(:disabled) {
+  border-color: var(--app-accent-dark);
+  background: var(--app-accent-dark);
+}
+
+.team-button-remove {
+  color: var(--app-danger);
+}
+
+.team-button-remove:hover:not(:disabled) {
+  border-color: #e5b8b6;
+  background: #fff2f1;
+}
+
+.team-button:disabled {
+  opacity: 0.55;
+}
+
+.team-back {
+  margin-bottom: 0.9rem;
+}
+
+.team-back button {
+  min-height: 2.75rem;
+  margin-left: -0.55rem;
+  padding: 0.35rem 0.55rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: transparent;
+  color: var(--app-accent-dark);
+  font-weight: 650;
+}
+
+.team-back button:hover {
+  background: var(--app-soft);
+}
+
+.team-error,
+.team-notice {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--app-line);
+  border-radius: 0.7rem;
+  background: var(--app-soft);
+  color: var(--app-accent-dark);
+}
+
+.team-error {
+  border-color: #e5b8b6;
+  background: #fff2f1;
+  color: var(--app-danger);
+}
+
+.team-roster,
+.team-members,
+.pokemon-types,
+.team-suggestions {
+  list-style: none;
+  padding: 0;
+}
+
+.team-roster,
+.team-members {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.95rem 0 0;
+}
+
+.team-roster-option,
+.team-member,
+.team-move {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid var(--app-line);
+  border-radius: 0.75rem;
+  background: var(--app-surface);
+  color: var(--app-ink);
+  text-align: left;
+}
+
+.team-roster-option {
+  min-height: 3.75rem;
+  font-weight: 700;
+}
+
+.team-roster-option:hover,
+.team-roster-option[aria-pressed="true"] {
+  border-color: var(--app-accent);
+  background: var(--app-soft);
+  color: var(--app-accent-dark);
+}
+
+.team-member-name {
+  min-width: 0;
+  flex: 1;
+}
+
+.team-member-name strong {
+  overflow-wrap: anywhere;
+}
+
+.team-member-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.team-member-actions .team-button,
+.team-move .team-button {
+  padding-inline: 0.65rem;
+  font-size: 0.88rem;
+}
+
+.team-move {
+  justify-content: space-between;
+  padding-left: 0.85rem;
+}
+
+.team-profile-heading,
+.team-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.team-profile-heading h2 {
+  font-size: clamp(1.6rem, 4vw, 2.35rem);
+}
+
+.team-section-heading p {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.pokemon-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.45rem 0 0;
+}
+
+.pokemon-types li {
+  padding: 0.16rem 0.55rem;
+  border-radius: 10rem;
+  background: #eaf0ea;
+  color: #334640;
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+
+.pokemon-types li[data-type="grass"],
+.pokemon-types li[data-type="bug"] {
+  background: #dfefc9;
+  color: #344a20;
+}
+
+.pokemon-types li[data-type="fire"],
+.pokemon-types li[data-type="fighting"] {
+  background: #f8e3d4;
+  color: #793b20;
+}
+
+.pokemon-types li[data-type="flying"],
+.pokemon-types li[data-type="water"],
+.pokemon-types li[data-type="ice"] {
+  background: #deedf8;
+  color: #24486a;
+}
+
+.pokemon-types li[data-type="electric"] {
+  background: #f9efc3;
+  color: #674e0f;
+}
+
+.pokemon-types li[data-type="dragon"],
+.pokemon-types li[data-type="fairy"],
+.pokemon-types li[data-type="ghost"],
+.pokemon-types li[data-type="poison"],
+.pokemon-types li[data-type="psychic"] {
+  background: #f1e4f6;
+  color: #673b76;
+}
+
+.pokemon-types li[data-type="ground"],
+.pokemon-types li[data-type="rock"] {
+  background: #eee5d6;
+  color: #624828;
+}
+
+.pokemon-artwork {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  border-radius: 0.65rem;
+  background: #edf4eb;
+  color: var(--app-accent-dark);
+  font-family: var(--app-display);
+  font-weight: 800;
+}
+
+.pokemon-artwork img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+}
+
+.team-profile > .pokemon-artwork,
+.team-portrait > .pokemon-artwork {
+  width: 100%;
+  min-height: 10rem;
+  aspect-ratio: 2 / 1;
+  margin: 1rem 0 1.2rem;
+  border: 1px solid #dfebde;
+  border-radius: 0.85rem;
+  background:
+    repeating-radial-gradient(circle at center, transparent 0 27px, rgb(65 123 83 / 9%) 28px 29px),
+    radial-gradient(ellipse at center, #f6fae9, #e5f0e6);
+  font-size: clamp(3rem, 12vw, 6rem);
+}
+
+.team-portrait > .pokemon-artwork {
+  margin: 0;
+  aspect-ratio: 1;
+}
+
+.team-profile > .pokemon-artwork img,
+.team-portrait > .pokemon-artwork img {
+  width: 74%;
+  height: 74%;
+  filter: drop-shadow(0 8px 8px rgb(37 66 51 / 19%));
+}
+
+.pokemon-stats {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.8rem 0 0;
+}
+
+.pokemon-stat,
+.pokemon-stat dd {
+  display: grid;
+  grid-template-columns: 5.9rem minmax(0, 1fr);
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.pokemon-stat dt {
+  color: var(--app-muted);
+  font-size: 0.9rem;
+}
+
+.pokemon-stat dd {
+  grid-template-columns: minmax(0, 1fr) 2rem;
+  margin: 0;
+  text-align: right;
+  font-weight: 690;
+  font-variant-numeric: tabular-nums;
+}
+
+.pokemon-stat dd > span:last-child {
+  grid-column: 2;
+}
+
+.pokemon-stat-track,
+.pokemon-stat-track > span {
+  display: block;
+  height: 0.48rem;
+  border-radius: 10rem;
+  background: var(--app-soft);
+}
+
+.pokemon-stat-track > span {
+  background: var(--app-accent);
+}
+
+.team-search {
+  margin-top: 0.95rem;
+}
+
+.team-search label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 680;
+}
+
+.team-search-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.team-search input {
+  flex: 1 1 8rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #bacbc0;
+  border-radius: 0.65rem;
+  background: var(--app-surface);
+  color: var(--app-ink);
+}
+
+.team-search input::placeholder {
+  color: var(--app-muted);
+}
+
+.team-suggestions {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.6rem 0 0;
+  padding: 0.3rem;
+  border: 1px solid var(--app-line);
+  border-radius: 0.65rem;
+  background: var(--app-page);
+}
+
+.team-suggestions button {
+  width: 100%;
+  min-height: 2.55rem;
+  padding: 0.35rem 0.65rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--app-ink);
+  font-weight: 600;
+  text-align: left;
+}
+
+.team-suggestions button:hover {
+  background: var(--app-soft);
+  color: var(--app-accent-dark);
+}
+
+.team-move-search {
+  margin-top: 1rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--app-line);
+}
+
+@media (max-width: 47rem) {
+  .team-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .team-roster {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  }
+
+  .team-portrait > .pokemon-artwork {
+    aspect-ratio: 2 / 1;
+    max-height: 14rem;
+  }
+}
+
+@media (max-width: 30rem) {
+  .team-member {
+    flex-wrap: wrap;
+  }
+
+  .team-member-actions {
+    flex: 0 0 100%;
+  }
+}

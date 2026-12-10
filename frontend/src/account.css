@@ -1,0 +1,203 @@
+.account-page {
+  width: min(100% - 2rem, 49rem);
+  margin: clamp(1.5rem, 8vw, 6rem) auto;
+}
+
+.account-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  overflow: hidden;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius);
+  background: var(--app-surface);
+  box-shadow: 0 0.9rem 2.5rem rgb(23 42 36 / 7%);
+}
+
+.account-art {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding: 1.75rem;
+  background:
+    radial-gradient(circle, rgb(255 255 255 / 60%) 0 39%, transparent 39.5%),
+    radial-gradient(circle, rgb(255 255 255 / 25%) 0 53%, transparent 53.5%),
+    var(--app-soft);
+}
+
+.account-art img {
+  display: block;
+  width: min(100%, 12rem);
+  height: auto;
+  filter: drop-shadow(0 0.8rem 0.85rem rgb(23 42 36 / 18%));
+}
+
+.account-card-content {
+  padding: clamp(1.35rem, 5vw, 2.75rem);
+}
+
+.account-card h1,
+.settings-page h1 {
+  margin: 0 0 0.85rem;
+  font-family: var(--app-display);
+  font-size: clamp(1.85rem, 5vw, 2.65rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+.account-intro,
+.account-footer,
+.settings-card p {
+  color: var(--app-muted);
+}
+
+.account-intro {
+  margin: 0;
+}
+
+.account-form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.35rem;
+}
+
+.account-form label {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--app-ink);
+  font-weight: 650;
+  font-size: 0.9rem;
+}
+
+.account-form input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #9eafa4;
+  border-radius: 0.65rem;
+  background: var(--app-surface);
+  color: var(--app-ink);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.account-primary,
+.account-secondary {
+  min-height: 2.75rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.65rem;
+  font-weight: 700;
+}
+
+.account-primary {
+  background: var(--app-accent);
+  color: white;
+}
+
+.account-primary:not(:disabled):hover {
+  background: var(--app-accent-dark);
+}
+
+.account-primary:disabled {
+  opacity: 0.7;
+}
+
+.account-secondary {
+  flex: none;
+  border-color: var(--app-line);
+  background: var(--app-surface);
+  color: var(--app-accent-dark);
+}
+
+.account-secondary:hover {
+  background: var(--app-soft);
+}
+
+.account-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--app-accent-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.account-footer {
+  margin: 1.25rem 0 0;
+  font-size: 0.9rem;
+}
+
+.account-feedback {
+  margin: 0.85rem 0 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.65rem;
+  background: var(--app-soft);
+  color: var(--app-accent-dark);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.account-form .account-feedback {
+  margin: 0;
+  color: var(--app-accent-dark);
+}
+
+.account-form .account-error {
+  background: #fbeceb;
+  color: var(--app-danger);
+}
+
+.settings-page {
+  width: min(100% - 2rem, 38rem);
+  margin: clamp(1.5rem, 5vw, 3.5rem) auto;
+}
+
+.settings-page h1 {
+  margin-bottom: 1.25rem;
+}
+
+.settings-card {
+  margin-bottom: 1rem;
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-radius);
+  background: var(--app-surface);
+}
+
+.settings-card h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.settings-card .account-primary {
+  justify-self: start;
+}
+
+.settings-session {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.settings-session p {
+  margin: 0.25rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 36rem) {
+  .account-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .account-art {
+    padding: 0.45rem 1rem;
+  }
+
+  .account-art img {
+    width: 6rem;
+  }
+}

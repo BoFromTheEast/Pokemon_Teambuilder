@@ -1,215 +1,181 @@
-import React, { useState, useEffect } from 'react';
-import setting from './setting.png';
-import background from './background.gif';
+import { useEffect, useState } from "react";
+import { PokemonArtwork, PokemonTypes, TeamLoadState, TeamSearch } from "./teamComponents";
+import { displayName, itemId, resourceName, TEAM_LIMIT, teamPath, teamRequest, usePokemonTeam } from "./teamData";
 
-function TeamList(props) {
-  //pokemon bag
-  const [pokemonData, setPokemonData] = useState([]);
-  const [pokemons, setPokemons] = useState([]);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filteredPokemons, setFilteredPokemons] = useState([]);
+const catalogUrl = "https://pokeapi.co/api/v2/pokemon";
 
-  //fetch first 150 pokemon to show as possible suggestions in search
+function usePokemonCatalog() {
+  const [names, setNames] = useState([]);
+  const [unavailable, setUnavailable] = useState(false);
+
   useEffect(() => {
-    // Set background GIF and color when component mounts
-    document.body.style.backgroundColor = 'pink';
-    document.body.style.backgroundImage = `url(${background})`;
-    document.body.style.backgroundSize = 'cover'; // Cover the entire body
-    document.body.style.backgroundPosition = 'center'; // Center the background image
-    document.body.style.backgroundRepeat = 'no-repeat'; // Do not repeat the background image
-    document.body.style.backgroundAttachment = 'fixed';
+    const controller = new AbortController();
 
-    fetch('https://pokeapi.co/api/v2/pokemon?limit=150')
-      .then((response) => response.json())
-      .then((data) => {
-        setPokemons(data.results);
-        console.log(pokemons); // Log the results after setting the moves state
+    async function loadCatalog() {
+      try {
+        const catalog = [];
+        let next = `${catalogUrl}?limit=2000`;
+        while (next) {
+          const response = await fetch(next, { signal: controller.signal });
+          if (!response.ok) throw new Error("Could not load Pokémon suggestions.");
+          const page = await response.json();
+          catalog.push(...page.results.map(({ name }) => name));
+          next = page.next;
+        }
+        if (!controller.signal.aborted) setNames(catalog);
+      } catch {
+        if (!controller.signal.aborted) setUnavailable(true);
+      }
+    }
+
+    loadCatalog();
+    return () => controller.abort();
+  }, []);
+
+  return { names, unavailable };
+}
+
+function TeamList({ loginName, onBack, onPokemonInfo }) {
+  const { team, setTeam, error, loading, retry } = usePokemonTeam(loginName);
+  const { names, unavailable } = usePokemonCatalog();
+  const [query, setQuery] = useState("");
+  const [busy, setBusy] = useState(null);
+  const [notice, setNotice] = useState("");
+  const [actionError, setActionError] = useState("");
+  const path = teamPath(loginName);
+  const full = team.length >= TEAM_LIMIT;
+  const searchName = resourceName(query);
+  const suggestions = searchName ? names.filter((name) => name.startsWith(searchName)).slice(0, 8) : [];
+
+  async function addPokemon(event) {
+    event.preventDefault();
+    if (!searchName || full || busy) return;
+
+    setBusy({ action: "add" });
+    setNotice("");
+    setActionError("");
+    try {
+      const response = await teamRequest(path, "Could not add Pokémon. Please try again.", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: searchName }),
       });
-
-    return () => {
-      // Revert background styles on unmount if necessary
-      document.body.style.background = '';
-      document.body.style.backgroundColor = '';
-    };
-  }, []);
-
-  //set
-  useEffect(() => {
-    if (searchTerm) {
-      setFilteredPokemons(
-        pokemons.filter((pokemon) =>
-          pokemon.name.toLowerCase().startsWith(searchTerm.toLowerCase())
-        )
-      );
-    } else {
-      setFilteredPokemons([]); // Clear filteredPokemons when search term is cleared
+      const added = await response.json();
+      setTeam((previous) => [...previous, added]);
+      setQuery("");
+      setNotice(`${displayName(added.name)} joined your team.`);
+    } catch (failure) {
+      setActionError(failure.message);
+    } finally {
+      setBusy(null);
     }
-  }, [searchTerm, pokemons]);
-  //fetch all pokemon for user (used when page starts up)
-  useEffect(() => {
-    const userEmail = localStorage.getItem('loginName');
-    fetch(`http://localhost:8081/user/${userEmail}/pokemon/names`)
-      .then((response) => response.json())
-      .then((data) => setPokemonData(data))
-      .catch((error) => console.error('Error fetching pokemons:', error));
-  }, []);
-  //fetch all pokemon for user (used after pokemon is added)
-  const fetchPokemonNames = () => {
-    const userEmail = localStorage.getItem('loginName');
-    fetch(`http://localhost:8081/user/${userEmail}/pokemon/names`)
-      .then((response) => response.json())
-      .then((data) => setPokemonData(data))
-      .catch((error) => console.error('Error fetching pokemons:', error));
-  };
+  }
 
-  //handle when a pokemon name is selected in suggestions
-  const handlePokemonSelect = (name) => {
-    setSearchTerm(name); // Set the search term to the selected Pokémon's name
-    setFilteredPokemons(
-      filteredPokemons.filter((pokemon) => pokemon.name !== name)
-    );
-  };
+  async function removePokemon(pokemon) {
+    if (busy) return;
 
-  //go to settings page
-  const handleSetting = () => {
-    props.onSettings();
-  };
-  //go page tracking pokemon id
-  const handlePokemonInfo = (id) => {
-    props.onPokemonInfo(id); // Use props.onPokemonInfo instead of props.handlePokemonInfo
-  };
-
-  //go prev page
-  const goBack = () => {
-    props.onBack();
-  };
-  //delete pokemon if remove button is pressed
-  const handleDeletePokemon = async (id) => {
-    const userEmail = localStorage.getItem('loginName');
+    const id = itemId(pokemon);
+    setBusy({ action: "remove", id });
+    setNotice("");
+    setActionError("");
     try {
-      const response = await fetch(
-        `http://localhost:8081/user/${userEmail}/pokemon/${id}`,
-        {
-          method: 'DELETE',
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error('Failed to delete Pokémon');
-      }
-
-      // Remove the deleted Pokémon from the state
-      setPokemonData(pokemonData.filter((pokemon) => pokemon.id !== id));
-    } catch (error) {
-      console.error('Error deleting Pokémon:', error);
+      await teamRequest(`${path}/${encodeURIComponent(id)}`, "Could not remove Pokémon. Please try again.", {
+        method: "DELETE",
+      });
+      setTeam((previous) => previous.filter((member) => itemId(member) !== id));
+      setNotice(`${displayName(pokemon.name)} was removed.`);
+    } catch (failure) {
+      setActionError(failure.message);
+    } finally {
+      setBusy(null);
     }
-  };
-
-  //handle adding pokemon from search
-  const handleAddPokemon = async (name) => {
-    const userEmail = localStorage.getItem('loginName');
-    try {
-      const response = await fetch(
-        `http://localhost:8081/user/${userEmail}/pokemon`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ name }), // Send the Pokémon name in the request body
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error('Failed to add Pokémon');
-      }
-      // Reload the list of Pokémon names after adding a new Pokémon
-      fetchPokemonNames();
-    } catch (error) {
-      console.error('Error adding Pokémon:', error);
-    }
-  };
+  }
 
   return (
-    <div className="flex flex-col items-center mt-10 px-4">
-      <button
-        onClick={goBack}
-        className="self-start bg-orange-500 hover:bg-blue-600 active:bg-blue-700 focus:outline-none focus:ring focus:ring-blue-300 text-white py-2 px-4 rounded-lg mb-4"
-      >
-        Back
-      </button>
-      {/* Search Bar */}
-      <div className="w-full md:w-1/2 lg:w-1/2 relative">
-        <div className="bg-sky-400 text-white font-bold p-10 rounded-lg shadow-lg flex justify-between items-center">
-          <input
-            type="text"
-            placeholder="Search Pokemon"
-            className="flex-1 text-black rounded-lg"
-            style={{ padding: '8px', fontSize: '16px' }}
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-          <button
-            onClick={() => handleAddPokemon(searchTerm)}
-            className="bg-orange-500 hover:bg-blue-600 active:bg-blue-700 focus:outline-none focus:ring focus:ring-blue-300 text-white py-2 px-4 rounded-lg"
-          >
-            +
-          </button>
+    <div className="team-page">
+      <div className="team-back">
+        <button type="button" onClick={onBack}>← My team</button>
+      </div>
+      <header className="team-heading">
+        <div>
+          <h1>Manage Pokémon</h1>
+          {!loading && !error && <p>{team.length} of {TEAM_LIMIT} Pokémon</p>}
         </div>
-        {searchTerm && (
-          <div className="absolute bg-sky-400 text-white w-full rounded-lg shadow-lg mt-1 overflow-y-auto max-h-60">
-            {filteredPokemons.map((pokemon) => (
-              <div
-                key={pokemon.name} // Always use keys when rendering lists for better performance and consistency
-                className="text-center p-2 hover:bg-sky-500 cursor-pointer"
-                onClick={() => handlePokemonSelect(pokemon.name)}
-              >
-                {pokemon.name}
-              </div>
-            ))}
+      </header>
+      {loading || error ? (
+        <TeamLoadState error={error} retry={retry} />
+      ) : (
+        <>
+          {actionError && <p className="team-error" role="alert">{actionError}</p>}
+          {notice && <p className="team-notice" role="status">{notice}</p>}
+          <div className="team-layout">
+            <section className="team-panel">
+              <h2>Add a Pokémon</h2>
+              {full ? (
+                <p className="team-copy">Your team is full. Remove a Pokémon to open a slot.</p>
+              ) : (
+                <TeamSearch
+                  id="pokemon-search"
+                  label="Pokémon name"
+                  placeholder="e.g. Bulbasaur"
+                  query={query}
+                  setQuery={setQuery}
+                  candidates={suggestions}
+                  submitLabel="Add Pokémon"
+                  busy={busy?.action === "add"}
+                  disabled={busy?.action === "remove"}
+                  onSubmit={addPokemon}
+                />
+              )}
+              {unavailable && !full && (
+                <p className="team-copy">Suggestions are unavailable. You can still enter a Pokémon name.</p>
+              )}
+            </section>
+            <section className="team-panel">
+              <h2>Roster</h2>
+              {team.length === 0 ? (
+                <p className="team-copy">Add a Pokémon to start your roster.</p>
+              ) : (
+                <ul className="team-members">
+                  {team.map((pokemon) => {
+                    const id = itemId(pokemon);
+                    const name = displayName(pokemon.name);
+
+                    return (
+                      <li key={id} className="team-member">
+                        <PokemonArtwork pokemon={pokemon} />
+                        <div className="team-member-name">
+                          <strong>{name}</strong>
+                          <PokemonTypes types={pokemon.type} />
+                        </div>
+                        <div className="team-member-actions">
+                          <button
+                            type="button"
+                            className="team-button"
+                            aria-label={`Edit moves for ${name}`}
+                            onClick={() => onPokemonInfo(id)}
+                          >
+                            Moves
+                          </button>
+                          <button
+                            type="button"
+                            className="team-button team-button-remove"
+                            aria-label={`Remove ${name}`}
+                            disabled={Boolean(busy)}
+                            onClick={() => removePokemon(pokemon)}
+                          >
+                            {busy?.id === id ? "Removing…" : "Remove"}
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
           </div>
-        )}
-      </div>
-
-      {/* Pokemon Image Placeholder */}
-      <div className="w-full md:w-1/2 lg:w-1/2 mt-10 bg-sky-400 rounded-lg shadow-lg">
-        <div className="p-5">
-          {pokemonData.map((pokemon) => (
-            <div
-              key={pokemon.id}
-              className="mt-2 bg-green-500 text-white font-bold p-4 rounded-lg shadow-lg flex justify-between items-center"
-            >
-              {/* Button to the left */}
-              <button
-                onClick={() => handlePokemonInfo(pokemon.id)}
-                className="bg-blue-500 hover:bg-blue-600 active:bg-blue-700 focus:outline-none focus:ring focus:ring-blue-300 text-white py-2 px-4 rounded-lg"
-              >
-                Moves
-              </button>
-
-              {/* name of pokemon */}
-              <span className="flex-1 text-center">{pokemon.name}</span>
-              {/* Button to the right */}
-              <button
-                onClick={() => handleDeletePokemon(pokemon.id)}
-                className="bg-red-500 hover:bg-blue-600 active:bg-blue-700 focus:outline-none focus:ring focus:ring-blue-300 text-white py-2 px-4 rounded-lg"
-              >
-                -
-              </button>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Setting B*/}
-      <div className="space-y-4 mt-10 flex justify-center items-center">
-        <button
-          onClick={handleSetting}
-          className="bg-gray-400 hover:bg-blue-600 active:bg-blue-700 focus:outline-none focus:ring focus:ring-blue-300 text-white py-2 px-4 rounded-lg mb-4"
-        >
-          <img src={setting} alt="setting" className="h-8 w-8" />
-        </button>
-      </div>
+        </>
+      )}
     </div>
   );
 }

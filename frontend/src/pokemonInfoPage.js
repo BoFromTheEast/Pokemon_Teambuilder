@@ -1,221 +1,160 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
+import { PokemonArtwork, PokemonTypes, TeamLoadState, TeamSearch } from "./teamComponents";
+import { displayName, itemId, MOVE_LIMIT, resourceName, teamPath, teamRequest, usePokemonTeam } from "./teamData";
 
-function PokemonInfoPage(props) {
-  // const { id } = useParams();
-  const { id } = props;
-  console.log("Pokemon ID:", id);
+function PokemonInfoPage({ loginName, id, onBack }) {
+  const { team, setTeam, error, loading, retry } = usePokemonTeam(loginName);
+  const [query, setQuery] = useState("");
+  const [busy, setBusy] = useState(null);
+  const [notice, setNotice] = useState("");
+  const [actionError, setActionError] = useState("");
+  const path = `${teamPath(loginName)}/${encodeURIComponent(id)}/move`;
+  const pokemon = team.find((member) => itemId(member) === id);
+  const moves = pokemon?.moves ?? [];
+  const searchName = resourceName(query);
+  const availableMoves = (pokemon?.possibleMoves ?? []).filter(
+    (name) => !moves.some((move) => resourceName(move.name) === name)
+  );
+  const suggestions = searchName
+    ? availableMoves.filter((name) => name.startsWith(searchName)).slice(0, 8)
+    : [];
+  const full = moves.length >= MOVE_LIMIT;
 
-  const [pokemonDetails, setPokemonDetails] = useState(null);
-  const [pokemonMoves, setPokemonMoves] = useState([]);
-  const [moves, setMoves] = useState([]);
-  const [moveSearchTerm, setMoveSearchTerm] = useState("");
-  const [filteredMoves, setFilteredMoves] = useState([]);
+  function updateMoves(update) {
+    setTeam((previous) => previous.map((member) =>
+      itemId(member) === id ? { ...member, moves: update(member.moves ?? []) } : member
+    ));
+  }
 
-  //fetch all moves that a pokemon can learn
-  useEffect(() => {
-    document.body.style.backgroundColor = "orange"; // Set background when component mounts
-    const userEmail = localStorage.getItem("loginName");
-    fetch(`http://localhost:8081/user/${userEmail}/pokemon/${id}/moves`)
-      .then((response) => response.json())
-      .then((data) => {
-        setMoves(data);
-        console.log(data); // Log the updated moves
-      })
-      .catch((error) => console.error("Error fetching moves:", error));
-  }, [id]);
-  //////////
-  useEffect(() => {
-    const filtered = moves.filter((move) =>
-      move.toLowerCase().startsWith(moveSearchTerm.toLowerCase())
-    );
-    setFilteredMoves(filtered);
-  }, [moveSearchTerm, moves]);
-  //////
-  useEffect(() => {
-    const userEmail = localStorage.getItem("loginName");
-    fetch(`http://localhost:8081/user/${userEmail}/pokemon/${id}/movess`)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Failed to fetch moves");
-        }
-        return response.json();
-      })
-      .then((data) => {
-        // Assuming data is an array of move names
-        setPokemonMoves(data);
-      })
-      .catch((error) => {
-        console.error("Error fetching moves:", error);
-      });
-  }, [id]);
+  async function addMove(event) {
+    event.preventDefault();
+    if (busy || full || !searchName) return;
 
-  ///////
-  const fetchMoves = () => {
-    const userEmail = localStorage.getItem("loginName");
-    fetch(`http://localhost:8081/user/${userEmail}/pokemon/${id}/movess`)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Failed to fetch moves");
-        }
-        return response.json();
-      })
-      .then((data) => {
-        // Assuming data is an array of move names
-        setPokemonMoves(data);
-      })
-      .catch((error) => {
-        console.error("Error fetching moves:", error);
-      });
-  };
-
-  useEffect(() => {
-    document.body.style.backgroundColor = "orange"; // Set background when component mounts
-
-    return () => {
-      document.body.style.backgroundColor = ""; // Revert on unmount if necessary
-    };
-  }, []);
-
-  const goBack = () => {
-    props.onBack(); // Navigates back
-  };
-  const handleSetting = () => {
-    props.onSettings();
-  };
-  // Handle adding a move
-  const handleAddMove = async (moveName) => {
-    const userEmail = localStorage.getItem("loginName");
-    const pokemonId = id; // Assuming you have access to the Pokémon ID
-
-    try {
-      const response = await fetch(
-        `http://localhost:8081/user/${userEmail}/pokemon/${pokemonId}/move`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ name: moveName }), // Send the move name as 'name' attribute
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to add move");
-      }
-
-      // Reload the list of moves after adding a new move
-      fetchMoves();
-    } catch (error) {
-      console.error("Error adding move:", error);
+    setNotice("");
+    if (!availableMoves.includes(searchName)) {
+      setActionError("Choose a move this Pokémon can learn and hasn’t already learned.");
+      return;
     }
-  };
 
-  const handleDeleteMove = async (moveId) => {
-    const userEmail = localStorage.getItem("loginName");
-    const pokemonId = id;
+    setBusy({ action: "add" });
+    setActionError("");
     try {
-      const response = await fetch(
-        `http://localhost:8081/user/${userEmail}/pokemon/${pokemonId}/move/${moveId}`,
-        {
-          method: "DELETE",
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to delete move");
-      }
-
-      // Refresh the moves list after deleting a move
-      fetchMoves();
-    } catch (error) {
-      console.error("Error deleting move:", error);
+      const response = await teamRequest(path, "Could not add the move. Please try again.", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: searchName }),
+      });
+      const added = await response.json();
+      updateMoves((previous) => [...previous, added]);
+      setQuery("");
+      setNotice(`${displayName(added.name)} was added.`);
+    } catch (failure) {
+      setActionError(failure.message);
+    } finally {
+      setBusy(null);
     }
-  };
+  }
 
-  // Handle selecting a move
-  const handleMoveSelect = (moveName) => {
-    setMoveSearchTerm(moveName); // Set the move search term to the selected move name
-    setFilteredMoves(filteredMoves.filter((move) => move !== moveName));
-  };
+  async function removeMove(move) {
+    if (busy) return;
+
+    const moveId = itemId(move);
+    setBusy({ action: "remove", id: moveId });
+    setNotice("");
+    setActionError("");
+    try {
+      await teamRequest(`${path}/${encodeURIComponent(moveId)}`, "Could not remove the move. Please try again.", {
+        method: "DELETE",
+      });
+      updateMoves((previous) => previous.filter((entry) => itemId(entry) !== moveId));
+      setNotice(`${displayName(move.name)} was removed.`);
+    } catch (failure) {
+      setActionError(failure.message);
+    } finally {
+      setBusy(null);
+    }
+  }
 
   return (
-    <div className="flex flex-col items-center mt-10 px-4">
-      {/* Back button aligned with content width */}
-      <button
-        onClick={goBack}
-        className="self-start bg-orange-500 hover:bg-blue-600 active:bg-blue-700 focus:outline-none focus:ring focus:ring-blue-300 text-white py-2 px-4 rounded-lg mb-4"
-      >
-        Back
-      </button>
-
-      {/* Pokemon Image and stats Placeholder */}
-      <div className="w-full md:w-1/2 lg:w-1/5 mt-5">
-        <div className="bg-white text-black font-bold p-10 rounded-lg shadow-lg text-center">
-          Placeholder for Pokemon's image from MongoDB
-        </div>
+    <div className="team-page">
+      <div className="team-back">
+        <button type="button" onClick={onBack}>← Back to team</button>
       </div>
-      {/* Search Bar */}
-      <div className="w-full md:w-1/2 lg:w-1/2 relative">
-        <div className="bg-sky-400 text-white font-bold p-10 rounded-lg shadow-lg flex justify-between items-center">
-          <input
-            type="text"
-            placeholder="Search Move"
-            className="flex-1 text-black rounded-lg"
-            style={{ padding: "8px", fontSize: "16px" }}
-            value={moveSearchTerm}
-            onChange={(e) => setMoveSearchTerm(e.target.value)}
-          />
-          <button
-            onClick={() => handleAddMove(moveSearchTerm)}
-            className="bg-orange-500 hover:bg-blue-600 active:bg-blue-700 focus:outline-none focus:ring focus:ring-blue-300 text-white py-2 px-4 rounded-lg"
-          >
-            +
-          </button>
+      <header className="team-heading">
+        <div>
+          <h1>{pokemon ? displayName(pokemon.name) : "Pokémon moves"}</h1>
+          {pokemon && <PokemonTypes types={pokemon.type} />}
         </div>
-        {moveSearchTerm && (
-          <div className="absolute bg-sky-400 text-white w-full rounded-lg shadow-lg mt-1 overflow-y-auto max-h-60">
-            {filteredMoves.map((move) => (
-              <div
-                key={move}
-                className="text-center p-2 hover:bg-sky-500 cursor-pointer"
-                onClick={() => handleMoveSelect(move)}
-              >
-                {move}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-      {/* Pokemon Moves */}
-      <div className="w-full md:w-1/2 lg:w-1/2 mt-10 bg-sky-400 rounded-lg shadow-lg">
-        <div className="p-5">
-          {pokemonMoves.map((move) => (
-            <div
-              key={move._id}
-              className="mt-2 bg-green-500 text-white font-bold p-4 rounded-lg shadow-lg flex justify-between items-center"
-            >
-              {/* name of pokemon */}
-              <span className="flex-1 text-center">{move.name}</span>
-              {/* Button to the right */}
-              <button
-                onClick={() => handleDeleteMove(move._id)}
-                className="bg-red-500 hover:bg-blue-600 active:bg-blue-700 focus:outline-none focus:ring focus:ring-blue-300 text-white py-2 px-4 rounded-lg"
-              >
-                -
-              </button>
+      </header>
+      {loading || error ? (
+        <TeamLoadState error={error} retry={retry} />
+      ) : !pokemon ? (
+        <div className="team-panel team-empty">
+          <p>This Pokémon could not be found in your roster.</p>
+        </div>
+      ) : (
+        <>
+          {actionError && <p className="team-error" role="alert">{actionError}</p>}
+          {notice && <p className="team-notice" role="status">{notice}</p>}
+          <div className="team-layout">
+            <div className="team-panel team-portrait">
+              <PokemonArtwork pokemon={pokemon} />
             </div>
-          ))}
-        </div>
-      </div>
+            <section className="team-panel">
+              <div className="team-section-heading">
+                <h2>Moves</h2>
+                <p>{moves.length} of {MOVE_LIMIT} moves</p>
+              </div>
+              {moves.length === 0 ? (
+                <p className="team-copy">No moves assigned yet.</p>
+              ) : (
+                <ul className="team-members">
+                  {moves.map((move) => {
+                    const moveId = itemId(move);
+                    const name = displayName(move.name);
 
-      {/* <div className="space-y-4 mt-10 flex justify-center items-center">
-        <button
-          onClick={handleSetting}
-          className="bg-gray-400 hover:bg-blue-600 active:bg-blue-700 focus:outline-none focus:ring focus:ring-blue-300 text-white py-2 px-4 rounded-lg mb-4"
-        >
-          <img src={setting} alt="setting" className="h-8 w-8" />
-        </button>
-      </div> */}
+                    return (
+                      <li key={moveId} className="team-move">
+                        <strong>{name}</strong>
+                        <button
+                          type="button"
+                          className="team-button team-button-remove"
+                          aria-label={`Remove ${name}`}
+                          disabled={Boolean(busy)}
+                          onClick={() => removeMove(move)}
+                        >
+                          {busy?.id === moveId ? "Removing…" : "Remove"}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              <div className="team-move-search">
+                {full ? (
+                  <p className="team-copy">Remove a move to make room for another.</p>
+                ) : availableMoves.length > 0 ? (
+                  <TeamSearch
+                    id="move-search"
+                    label="Find a move"
+                    placeholder="Search learnable moves"
+                    query={query}
+                    setQuery={setQuery}
+                    candidates={suggestions}
+                    submitLabel="Add move"
+                    busy={busy?.action === "add"}
+                    disabled={busy?.action === "remove"}
+                    emptyMessage="No available moves match your search."
+                    onSubmit={addMove}
+                  />
+                ) : (
+                  <p className="team-copy">No more moves are available for this Pokémon.</p>
+                )}
+              </div>
+            </section>
+          </div>
+        </>
+      )}
     </div>
   );
 }

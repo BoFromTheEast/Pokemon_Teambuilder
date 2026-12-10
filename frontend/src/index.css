@@ -1,17 +1,43 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+:root {
+  --app-ink: #172a24;
+  --app-muted: #54675e;
+  --app-page: #f4f7f1;
+  --app-surface: #fff;
+  --app-line: #dce6dd;
+  --app-accent: #216b4f;
+  --app-accent-dark: #164d37;
+  --app-soft: #e8f3eb;
+  --app-danger: #ab3733;
+  --app-radius: 16px;
+  --app-display: ui-rounded, system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-    "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-    sans-serif;
+  background: var(--app-page);
+  color: var(--app-ink);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
-    monospace;
+button,
+input,
+select {
+  font: inherit;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 3px;
 }

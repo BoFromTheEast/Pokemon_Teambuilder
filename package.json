@@ -1,0 +1,8 @@
+{
+  "name": "pokemon-teambuilder",
+  "private": true,
+  "scripts": {
+    "postinstall": "npm --prefix backend install && npm --prefix frontend install",
+    "dev": "node scripts/dev.js"
+  }
+}
